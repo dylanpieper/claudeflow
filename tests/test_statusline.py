@@ -127,6 +127,15 @@ def test_cloud_context(cloud, where, command, expected):
 
 
 @pytest.mark.skipif(shutil.which("jq") is None, reason="jq not on PATH")
+def test_caveman_badge_after_cloud_context(cloud):
+    tmp, home, project, plain = cloud
+    (tmp / ".caveman-sessions").mkdir()
+    (tmp / ".caveman-sessions" / "abc.mode").write_text("caveman\n")
+    payload = {"session_id": "abc", "model": {"display_name": "Opus"}, "workspace": {"current_dir": str(plain)}, "transcript_path": str(transcript(tmp / "t.jsonl", "az vm list; sf org list"))}
+    assert run(payload, tmp, home=home) == "Opus | plain | sf global-org | az Prod Sub(contoso.onmicrosoft.com) | Caveman"
+
+
+@pytest.mark.skipif(shutil.which("jq") is None, reason="jq not on PATH")
 def test_cloud_context_after_escaped_quotes(cloud):
     tmp, home, project, plain = cloud
     command = 'git commit -m "msg" && bash -c "az account show"'

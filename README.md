@@ -30,8 +30,9 @@ flowchart TD
   - At the end of each session, a hook redacts the keys that trufflehog finds in the transcripts.
 - **Logs** older than 7 days are deleted.
 - **Status line** includes:
-  - Model, working directory, Caveman mode, context, and plan use.
-  - Azure subscription and Salesforce org after Claude uses them.
+  - Model, working directory, context, and plan use.
+  - Salesforce org and Azure subscription after Claude uses them.
+  - Caveman mode, in plain text after the connections.
 
 ## Install
 
