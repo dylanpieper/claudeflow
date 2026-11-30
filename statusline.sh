@@ -1,5 +1,5 @@
 #!/bin/bash
-# Status line: model | dir | Caveman badge | Salesforce org | Azure subscription | context used (tokens)
+# Status line: model | dir | Salesforce org | Azure subscription | Caveman badge | context used (tokens)
 # | 5h and 7d plan usage with reset.
 # Reads Claude Code status line JSON on stdin. No network calls.
 
@@ -79,15 +79,6 @@ cave=$(printf '%s' "$cave" | tr -d '[:space:]')
 parts=()
 [ -n "$model" ] && parts+=("$model")
 [ -n "$dir" ] && parts+=("$dir")
-if [[ $cave =~ ^[a-z-]+$ ]] && [ "$cave" != off ]; then
-  case $cave in
-    caveman|lite|full) label=Caveman ;;
-    ultracave|ultra) label=Ultracave ;;
-    megacave|wenyan*) label=Megacave ;;
-    *) label="Caveman:$cave" ;;
-  esac
-  parts+=($'\033[1;35m'"$label$RST")
-fi
 
 # Salesforce org and Azure subscription, read from the CLI config files, because the CLIs take seconds.
 # Shown after this session runs az, sf, or sfdx, as a Claude Bash call or as a ! command from the user.
@@ -145,6 +136,17 @@ if [[ " $used " == *" az "* ]]; then
     )
     [ -n "$az_sub" ] && parts+=($'\033[36m'"az $az_sub$RST${az_tenant:+$DIM($az_tenant)$RST}")
   fi
+fi
+
+# Caveman badge is plain text and comes after the connections, so it does not pull focus.
+if [[ $cave =~ ^[a-z-]+$ ]] && [ "$cave" != off ]; then
+  case $cave in
+    caveman|lite|full) label=Caveman ;;
+    ultracave|ultra) label=Ultracave ;;
+    megacave|wenyan*) label=Megacave ;;
+    *) label="Caveman:$cave" ;;
+  esac
+  parts+=("$label")
 fi
 
 if [ -n "$ctx_pct" ]; then
