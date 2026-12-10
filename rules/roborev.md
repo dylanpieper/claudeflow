@@ -48,4 +48,3 @@ The agent hook brings failing reviews back into the session.
   - Then run `roborev close <id>`.
   - Do not close a review while a finding that you must fix is still open.
 - The roborev skills (`/roborev-fix`, `/roborev-refine`, and others) run only when I type them.
-- Before a pull request, suggest `/roborev-refine`.
