@@ -25,7 +25,8 @@ The goal is to keep secret values out of files, command output, and the transcri
   - `.env` uses `DOTENV_PRIVATE_KEY`.
   - `.env.<env>` uses `DOTENV_PRIVATE_KEY_<ENV>`, for example `DOTENV_PRIVATE_KEY_PRODUCTION` for `.env.production`.
 - Store each key as its own Keychain item with the service name `dotenvx/<repo>/<VARIABLE>`.
-  - `<repo>` is the basename of `git rev-parse --show-toplevel`.
+  - `<repo>` is the folder name of the main checkout, which is the same in each git worktree:
+    `basename "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")"`.
   - `<VARIABLE>` is the key name from `.env.keys`.
 - Use the same name in the add and the find commands.
 
@@ -38,8 +39,9 @@ To list the key names without their values, run `grep -o '^DOTENV_PRIVATE_KEY[A-
 
 1. Copy each `DOTENV_PRIVATE_KEY*` value from `.env.keys` into the password manager.
 2. Add each value to the Keychain as its own item.
-   With `-w` last, `security` prompts for the value, so the value is not in the shell history:
-   `security add-generic-password -a "$USER" -s dotenvx/<repo>/<VARIABLE> -w`
+   With `-w` last, `security` prompts for the value, so the value is not in the shell history.
+   `-U` replaces an item that already exists, for example when the user rotates a key:
+   `security add-generic-password -U -a "$USER" -s dotenvx/<repo>/<VARIABLE> -w`
 3. Move `.env.keys` to the Trash only after each key is in the password manager and the Keychain.
 
 Make sure that `.gitignore` has `.env.keys`.
@@ -77,7 +79,7 @@ DOTENV_PRIVATE_KEY_<ENV>="$(security find-generic-password -a "$USER" -s dotenvx
   - `decrypt` writes the plain values back into the `.env` file, which can then be committed.
   - `get` prints the plain value.
 - When the user needs to see a value, tell them to run `dotenvx get <KEY>` in their own terminal,
-  with the `DOTENV_PRIVATE_KEY=...` prefix above.
+  with the same key prefix and `-f` option as the matching `run` form above.
 - Do not ask the user to paste or type a value into the chat. Ask only whether it is correct.
 
 ## Add or change secrets
