@@ -14,7 +14,7 @@ flowchart TD
 
 - **Rules**: each session starts with the rules in [CLAUDE.md](CLAUDE.md).
   - Approval gates, shell habits, git conventions, and technical writing style.
-  - R, Python, and data preferences.
+  - R, Python, web, and data preferences.
 - **Skills:** research writing style, visualization, and secrets when a task needs them.
 - **Why**: `/why` starts a read-only agent that asks 5 whys about the reasoning behind a change.
   It answers each why from evidence and reports the gaps and how to tell the story.
@@ -49,7 +49,7 @@ Download the files to `~/.claude`:
 ```
 base=https://raw.githubusercontent.com/dylanpieper/claudeflow/main
 for f in CLAUDE.md statusline.sh hooks/{git-commit,gh-pr,git-merge}-guard.sh hooks/md-list-check.sh hooks/{transcript-redact,cli-guard}.py \
-  rules/{r,python,data,roborev}.md \
+  rules/{r,python,web,data,roborev}.md \
   skills/{research-writing,viz,dotenvx,why}/SKILL.md agents/why-reviewer.md \
   skills/viz/references/{r,grammar-style,python,web}.md dcg/config.toml dcg/packs/{macos,duckdb}.yaml; do
   curl -fsSL --create-dirs "$base/$f" -o ~/.claude/$f
