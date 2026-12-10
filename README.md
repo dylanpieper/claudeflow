@@ -28,7 +28,8 @@ flowchart TD
   - roborev reviews each commit in the background.
   - Claude fixes the findings when I approve.
 - **Secrets** stay out of the logs.
-  - Claude runs each command that needs a secret through dotenvx, which redacts the output.
+  - In local development, Claude runs each command that needs a secret through dotenvx, which redacts the output.
+  - The dotenvx private key stays in the macOS Keychain, not in `.env.keys`. Deployed apps use Azure Key Vault.
   - At the end of each session, a hook redacts the keys that trufflehog finds in the transcripts.
 - **Logs** older than 7 days are deleted.
 - **Status line** includes:
@@ -207,7 +208,8 @@ Run `roborev init` in each repository that you want to review.
 ## Secrets and logs
 
 Session transcripts in `~/.claude/projects/` keep secrets as plain text.
-The dotenvx skill runs each command as `dotenvx run --redact -- <command>`.
+The dotenvx skill reads the private key from the macOS Keychain and runs each command with `dotenvx run --strict --redact`.
+Deployed apps read secrets from Azure Key Vault through Key Vault references, with no dotenvx.
 Do not use `dotenvx run -- claude`: the model and the transcript get the plain values.
 
 [claude-log-cleaner](https://github.com/andrewm4894/claude-log-cleaner) v2.8.0 deletes files older than 7 days at each session end.
