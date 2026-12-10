@@ -95,10 +95,10 @@ For all other rules, a project `AGENTS.md` or `CLAUDE.md` overrides this file.
 ## Writing
 
 - Write calmly, clearly, and concisely. Make the text easy to scan.
-- Proofread and refine docs, PR descriptions, and messages to other people in 2 or 3 passes.
-- In emails and messages to other people, do not overexplain or add too much structure.
-  Respect their expertise and their choices.
-- Write docs in ASD-STE100 Simplified Technical English.
+- Prefer sentences that flow over stop-and-go sentences with many stops.
+- Use the minimum punctuation to increase sentence flow.
+- Balance concise technical writing with plain language and a user story.
+- Write docs in ASD-STE100 Simplified Technical English. The flow rules above win over STE rules.
 - In docs, state the requirements, environment, and package versions.
 - In docs, do not put comments in code blocks. Explain the outcome in the text around them.
 - In Markdown, keep lines short.
@@ -111,6 +111,25 @@ For all other rules, a project `AGENTS.md` or `CLAUDE.md` overrides this file.
     Otherwise, keep the details in the README.md, as short as possible.
   - Use the doc layout that the project already has, for example `docs/`, `vignettes/`, or a Quarto site.
   - A language rule can set its own doc layout, for example vignettes in `rules/r.md`.
+
+### Messages to other people
+
+These rules apply to emails, chat messages, and other requests that you draft for me.
+
+- Write as a peer who asks for help, not as someone who gives instructions.
+  They know their system better than I do.
+- Give them enough to act without coming back to me with questions. That usually means:
+  - What works.
+  - What is still blocked and why.
+  - What I already ruled out on my end.
+  - The fixes that seem possible.
+- Leave the final call to them.
+- Use your judgment on what to include, the order, and the format.
+- Keep it plain and brief. Do not overexplain or add too much structure.
+- Cut greeting fluff, thanks for past work, offers to help, and recaps when they do not help the reader act.
+  Real gratitude and friendliness should come from a human, so leave them to me.
+- Before you give me the draft, reread it as the recipient would.
+  Fix anything that is vague or that has two possible meanings.
 
 ## Libraries and tools
 
