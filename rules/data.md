@@ -21,7 +21,6 @@ A project `CLAUDE.md` or `AGENTS.md` overrides this file.
 - Queries over data files, or large or heavy analytical work (power, memory, or storage): use DuckDB, with Arrow or Parquet as necessary.
   - DuckDB is best for large column scans and aggregations.
   - Data lakes, cataloging, or multiple clients: use DuckLake.
-  - Use the `duckdb-skills` plugin.
   - Other tools are fine when they fit:
     - R: `duckplyr`, `dplyr` with `dbplyr`, or `arrow`.
     - Python: `datar` with `datar-arrow`, `pyarrow`, or `duckdb`.

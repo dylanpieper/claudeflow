@@ -7,7 +7,6 @@ paths:
 # R
 
 A project `CLAUDE.md` or `AGENTS.md` overrides this file.
-These rules override the r-skills, which cover general style, tidyverse, rlang, and package development.
 
 ## Code style
 

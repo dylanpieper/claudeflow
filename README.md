@@ -191,20 +191,15 @@ claude plugin marketplace add anthropics/claude-plugins-official
 claude plugin install superpowers@claude-plugins-official
 claude plugin marketplace add JuliusBrussee/caveman
 claude plugin install caveman@caveman
-claude plugin marketplace add duckdb/duckdb-skills
-claude plugin install duckdb-skills@duckdb-skills
-claude plugin marketplace add ab604/claude-code-r-skills
-claude plugin install r-skills@r-skills
+```
+
+The rules in `rules/` give the language and data habits.
+Install a domain plugin only in the project that needs it, at local scope.
+For example, for a Shiny app:
+
+```
 claude plugin marketplace add posit-dev/skills
-claude plugin install r-lib@posit-dev-skills
-claude plugin install quarto@posit-dev-skills
-claude plugin install shiny@posit-dev-skills
-claude plugin marketplace add wdm0006/python-skills
-claude plugin install python-library-foundations@dev-skills
-claude plugin marketplace add EmilHvitfeldt/slidecrafting-book.com
-claude plugin install slidecrafting@slidecrafting
-claude plugin marketplace add Dammyjay93/interface-design
-claude plugin install interface-design@interface-design
+claude plugin install shiny@posit-dev-skills --scope local
 ```
 
 Run `roborev init` in each repository that you want to review.
