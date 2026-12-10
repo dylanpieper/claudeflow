@@ -15,14 +15,16 @@ A project `CLAUDE.md` or `AGENTS.md` overrides this file.
 ## Data stack
 
 - When a task needs a data stack, recommend a modern one. Show alternatives in order of best fit.
-- Large or heavy work (power, memory, or storage): prefer DuckDB, with Arrow or Parquet as necessary.
+- Most work: use SQLite or PostgreSQL.
+  - SQLite: local or small data, local development, and many small row reads and writes.
+  - PostgreSQL: shared data, many users, and data that apps read and write on a server.
+- Queries over data files, or large or heavy analytical work (power, memory, or storage): use DuckDB, with Arrow or Parquet as necessary.
   - DuckDB is best for large column scans and aggregations.
   - Data lakes, cataloging, or multiple clients: use DuckLake.
   - Use the `duckdb-skills` plugin.
   - Other tools are fine when they fit:
     - R: `duckplyr`, `dplyr` with `dbplyr`, or `arrow`.
     - Python: `datar` with `datar-arrow`, `pyarrow`, or `duckdb`.
-- Small data with transactions or many small row reads and writes: use SQLite.
 
 ## Data dictionaries
 

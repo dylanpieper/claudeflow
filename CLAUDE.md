@@ -138,4 +138,4 @@ Read the documentation and change log for that version, and use its current reco
 
 ## Rule files
 
-In a project with no R, Python, or data files yet, read `~/.claude/rules/r.md`, `python.md`, or `data.md` before you write code.
+In a project with no R, Python, web, or data files yet, read `~/.claude/rules/r.md`, `python.md`, `web.md`, or `data.md` before you write code.

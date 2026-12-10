@@ -24,7 +24,7 @@
 
 - The API sends the data in the shape that the chart uses.
   - The frontend does not calculate statistics.
-  - The layer rules are in `~/.claude/rules/python.md`.
+  - The layer rules are in `~/.claude/rules/web.md`.
 - Aggregate large data on the server, with DuckDB or PostgreSQL.
 - Do not send raw rows that the reader cannot see.
 - Make each figure accessible:
