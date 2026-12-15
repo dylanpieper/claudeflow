@@ -28,6 +28,23 @@ description: Rules for figures, charts, maps, and tables, and how to choose a to
   - Keep an axis title with the units when the figure is for a manuscript or a journal, when the unit is long, or when the axis uses a log scale.
 - Test the palette for color vision deficiency. Also test the colors between the palette anchors.
 
+## Theme and palette
+
+Use the theme and palette that the project already has.
+For a new project, let me choose the palette before you make the figures.
+
+- Show the options as a preview page, not as a list of hex values.
+  - Run [scripts/style-preview.py](scripts/style-preview.py). It shows each palette with three simulated color vision deficiencies and a sample chart.
+  - [scripts/style-preview.html](scripts/style-preview.html) is the page with the default palettes and styles.
+    After you change the defaults in the script, run it again with `--out` set to this file.
+  - The page goes to `.superpowers/style/preview.html`. Open it with `open`.
+  - To try a new palette, copy the script, add it to `PALETTES`, and check that its closest pair stays near 5 or more in each simulation.
+- Offer these palettes, in this order:
+  - Colorado (recommended): aspen `#E8C15A`, sunset `#E59A4E`, redrock `#C46A48`, sandstone `#E9CDAE`, pine `#2F5640`, lake `#5C9CC0`, ice `#A9D2E3`.
+  - Garden: sky `#8CC7EA`, sage `#A3CDBA`, moss `#6E9E72`, wheat `#E9CF84`, clay `#EBA488`, lavender `#B7A4D6`, bark `#6B5544`.
+  - Okabe-Ito pastel and Tol Light, for the strictest color vision needs.
+- Use a minimal theme: a white background, few grid lines, and dark grey text (`theme_minimal()` in ggplot2 and plotnine).
+
 ## Choose the tool
 
 | Need | R | Python | Web (React) |
