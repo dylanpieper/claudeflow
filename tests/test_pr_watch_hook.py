@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-SCRIPT = Path(__file__).resolve().parent.parent / "hooks" / "copilot-watch-hook.sh"
+SCRIPT = Path(__file__).resolve().parent.parent / "hooks" / "pr-watch-hook.sh"
 BASH = "/bin/bash"
 
 # Stub gh: logs each call, and answers `pr view` and `api .../rules/branches/...` from fixtures.
@@ -52,13 +52,19 @@ def run(tmp_path, command, pr=PR, rules=COPILOT_RULES):
     return result.stdout.strip(), calls
 
 
-def test_create_with_copilot_rule_emits_context(tmp_path):
-    out, calls = run(tmp_path, "gh pr create --fill")
+def context(out):
     data = json.loads(out)["hookSpecificOutput"]
     assert data["hookEventName"] == "PostToolUse"
-    assert "pr-watch.sh 12" in data["additionalContext"]
-    assert "rules/copilot.md" in data["additionalContext"]
-    assert "https://github.com/o/r/pull/12" in data["additionalContext"]
+    return data["additionalContext"]
+
+
+def test_create_with_copilot_rule_emits_context(tmp_path):
+    out, calls = run(tmp_path, "gh pr create --fill")
+    text = context(out)
+    assert "pr-watch.sh 12" in text
+    assert "rules/pr-watch.md" in text
+    assert "https://github.com/o/r/pull/12" in text
+    assert "Copilot code review is on" in text
     assert any("rules/branches/main" in c for c in calls)
 
 
@@ -83,14 +89,18 @@ def test_ready_undo_silent(tmp_path):
     assert out == ""
 
 
-def test_no_copilot_rule_silent(tmp_path):
+def test_no_copilot_rule_still_watches(tmp_path):
     out, _ = run(tmp_path, "gh pr create --fill", rules=[])
-    assert out == ""
+    text = context(out)
+    assert "pr-watch.sh 12" in text
+    assert "Copilot code review is off" in text
 
 
-def test_rules_404_silent(tmp_path):
+def test_rules_404_still_watches(tmp_path):
     out, _ = run(tmp_path, "gh pr create --fill", rules=None)
-    assert out == ""
+    text = context(out)
+    assert "pr-watch.sh 12" in text
+    assert "Copilot code review is off" in text
 
 
 def test_no_pr_silent(tmp_path):
