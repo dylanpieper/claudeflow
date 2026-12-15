@@ -54,7 +54,7 @@ base=https://raw.githubusercontent.com/dylanpieper/claudeflow/main
 for f in CLAUDE.md statusline.sh hooks/{git-commit,gh-pr,git-merge}-guard.sh hooks/{md-list-check,pr-watch-hook,pr-watch}.sh \
   hooks/{transcript-redact,cli-guard}.py rules/{r,python,web,data,roborev,pr-watch}.md \
   skills/{research-writing,viz,dotenvx,why}/SKILL.md agents/why-reviewer.md \
-  skills/viz/references/{r,grammar-style,python,web}.md dcg/config.toml dcg/packs/{macos,duckdb}.yaml; do
+  skills/viz/references/{r,grammar-style,python,web}.md dcg/config.toml dcg/packs/macos.yaml; do
   curl -fsSL --create-dirs "$base/$f" -o ~/.claude/$f
 done
 chmod +x ~/.claude/hooks/*.sh
@@ -176,7 +176,7 @@ mkdir -p ~/.config/dcg && cp -i ~/.claude/dcg/config.toml ~/.config/dcg/config.t
   The branch, commit, amend, rebase, and push workflow does not match a rule.
 - The `deny` rules always block `git reset --hard`, `git read-tree --reset -u`, `git clean -f`, `git stash clear`, and each form of force push.
 - `enabled` turns on the packs for backup tools, CI/CD, cloud, containers, databases, platforms, remote copy, storage, and system tools.
-- `custom_paths` loads the [macOS and DuckDB packs](dcg/packs/) in this repo, because dcg has neither.
+- `custom_paths` loads the [macOS pack](dcg/packs/) in this repo, because dcg has no macOS pack.
 
 Run `dcg explain --format json '<command>'` and read `outcome` to see what a command does.
 
