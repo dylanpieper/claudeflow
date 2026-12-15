@@ -27,14 +27,10 @@ The hook also says whether the base branch rules include Copilot code review.
   - After you push, reply on each thread with what you fixed, skipped, or disproved, and the SHA.
     Do not resolve a thread that a human started.
 - `approved <login>`: tell me. Do not merge. I approve each merge.
-- `merged`: clean up, in this order:
-  1. `git fetch --prune`.
-  2. Remove the worktree of the PR branch with `git worktree remove <path>`, if it has one.
-     If it reports uncommitted changes, stop and ask me.
-  3. Get the base branch from `gh pr view <pr> --json baseRefName`.
-     Switch to it and run `git pull --ff-only`.
-  4. Delete the local PR branch with `git branch -D <branch>`.
-     A squash merge leaves the branch unmerged in git, so `-d` refuses it. dcg asks me to approve `-D`.
+- `merged`: run `$HOME/.claude/hooks/pr-cleanup.sh <pr>` from the same folder, and tell me its last line.
+  - It prunes, removes the PR branch's worktree, switches to the base branch, fast-forwards it, and deletes the local branch.
+  - It deletes the branch only when GitHub reports the PR as merged and the branch has no commits that are not in the PR.
+  - When it stops (exit 1), tell me why and change nothing yourself.
 - `closed`: tell me. Delete nothing.
 - `timeout`: start the watch again from the same folder, with no message to me.
   After 24 hours of watching, stop and tell me.
