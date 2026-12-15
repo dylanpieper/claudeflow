@@ -27,7 +27,7 @@ flowchart TD
 - **Reviews**: 
   - roborev reviews each commit in the background.
   - Claude fixes the findings when I approve.
-  - Claude watches each PR that it opens for review, and cleans up the branch after the merge.
+  - Claude watches each PR that it opens for review, and cleans up the branch after the merge with no approval prompt.
     When a repo turns on Copilot code review, Claude handles Copilot's comments like roborev findings.
 - **Secrets** stay out of the logs.
   - In local development, Claude runs each command that needs a secret through dotenvx, which redacts the output.
@@ -51,7 +51,7 @@ Download the files to `~/.claude`:
 
 ```
 base=https://raw.githubusercontent.com/dylanpieper/claudeflow/main
-for f in CLAUDE.md statusline.sh hooks/{git-commit,gh-pr,git-merge}-guard.sh hooks/{md-list-check,pr-watch-hook,pr-watch}.sh \
+for f in CLAUDE.md statusline.sh hooks/{git-commit,gh-pr,git-merge}-guard.sh hooks/{md-list-check,pr-watch-hook,pr-watch,pr-cleanup}.sh \
   hooks/{transcript-redact,cli-guard}.py rules/{r,python,web,data,roborev,pr-watch}.md \
   skills/{research-writing,viz,dotenvx,why}/SKILL.md agents/why-reviewer.md \
   skills/viz/references/{r,grammar-style,python,web}.md dcg/config.toml dcg/packs/{macos,duckdb}.yaml; do
@@ -62,9 +62,11 @@ chmod +x ~/.claude/hooks/*.sh
 
 Merge this into `~/.claude/settings.json`. The hooks and the status line need `jq`.
 The `pluginConfigs` entry makes Claude read `AGENTS.md` with `CLAUDE.md` (Claude Code v2.1.285 or later).
+The `allow` entry lets Claude run the PR cleanup script with no prompt. Change `<you>` to your user name.
 
 ```
 {
+  "permissions": { "allow": ["Bash(/Users/<you>/.claude/hooks/pr-cleanup.sh:*)"] },
   "statusLine": { "type": "command", "command": "bash ~/.claude/statusline.sh" },
   "hooks": {
     "PreToolUse": [
