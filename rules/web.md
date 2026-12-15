@@ -3,6 +3,7 @@ paths:
   - "**/*.py"
   - "**/pyproject.toml"
   - "**/*.{ts,tsx,js,jsx}"
+  - "**/*.{css,html}"
   - "**/package.json"
   - "**/migrations/*.sql"
 ---
@@ -40,6 +41,23 @@ For example, a function app endpoint starts a data flow that writes to PostgreSQ
 - Only one project owns the schema and its migrations.
   Do not add migrations in the other project.
 - If the owner is not clear, ask me.
+
+## Visual style
+
+Use the style that the project already has.
+For a new UI, let me choose the style before you build it.
+
+- Show the options as a preview page, not as a list of hex or RGB values.
+  - Copy `~/.claude/skills/viz/scripts/style-preview.py`, change `STYLES` (and `PALETTES` if the UI has charts), and run it.
+  - The page goes to `.superpowers/style/preview.html`. Open it with `open`.
+  - Show each option on the same sample card.
+- Offer these styles, in this order:
+  - Minimal black and white (recommended): white, black, and a grey scale, with one dark main action.
+  - Zen: off-white paper, soft black ink, a serif, and no color.
+  - Natbrutalist: thick bark-brown borders, a hard pine shadow, sandstone paper, and river ice for the main action.
+- Use color only when it has a clear job, for example the brand or to separate elements.
+  Take it from the chart palette that I chose, so the UI and the charts match.
+- Do not use neon or saturated colors.
 
 ## Database
 
