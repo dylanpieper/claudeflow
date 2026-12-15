@@ -83,9 +83,9 @@ For all other rules, a project `AGENTS.md` or `CLAUDE.md` overrides this file.
 
 ## Plans and tasks
 
-- Put plans in a temporary folder, for example the session scratchpad.
-  - Do this even when a skill (for example superpowers) tells you to put plans in the project.
-  - Put a plan in the project only when I tell you to.
+- Put specs in `.superpowers/specs/` and plans in `.superpowers/plans/` at the project root.
+  - Git ignores `.superpowers/` through the global ignore file, so these files stay local.
+  - Do this even when a skill (for example superpowers) names a different folder.
 - In `AGENTS.md` and other docs that agents edit, do not keep completed tasks.
   - After you complete a task or a batch of tasks, remove those tasks.
     Do not only mark them as done.
