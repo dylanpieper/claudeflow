@@ -39,3 +39,27 @@ A project `CLAUDE.md` or `AGENTS.md` overrides this file.
 - Write code that continues to work when data files, connections, or schemas change.
 - When the data and the dictionary do not agree, warn loudly.
 - If `data-dict` is not available, tell me. Then check the schemas in code.
+
+## Data flow docs
+
+Document each pipeline, job, or script that moves or changes data.
+A reader must be able to follow the data from start to end without reading the code.
+
+- Record these four parts:
+  - **Source**: the system and the table or file.
+    Also how the data is read (query, API, or export) and how often it refreshes.
+  - **Transformation**: the steps in order.
+    Include the filters, joins, and business rules, and the rows that are dropped and why.
+  - **Destination**: the system, the table or file, and the write mode (append, replace, or upsert).
+  - **Owner**: the person or team that owns the source data and the destination, when known.
+    If you do not know the owner, write `unknown` and ask me. Do not guess.
+- Put the docs in three places:
+  - The project docs: a page for each flow on the existing docs website, for example a Quarto site.
+    If there is no docs website, use a `docs/` folder.
+    Add a diagram from source to destination when the flow has more than one step.
+  - A header comment or docstring at the top of each pipeline script.
+  - `data-dict.yaml`, when the project has one.
+    - Set `origin` to the script.
+    - Set `source` to this flow's destination. In data-dict, `source` tells where to read the table.
+    - Put the flow's sources, the transformation summary, and the owner in the table's `details`.
+- Change the docs in the same commit as the code that changes the flow.
