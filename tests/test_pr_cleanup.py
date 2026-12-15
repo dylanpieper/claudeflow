@@ -92,6 +92,7 @@ def test_merged_branch_is_cleaned(tmp_path, repo):
     assert "feature" not in branches(work)
     assert (work / "feature.txt").exists()
     assert git(work, "rev-parse", "main") == git(work, "rev-parse", "origin/main")
+    assert "worktree" not in out
 
 
 def test_open_pr_is_left_alone(tmp_path, repo):
@@ -130,6 +131,7 @@ def test_worktree_is_removed(tmp_path, repo):
     assert code == 0, out
     assert not tree.exists()
     assert "feature" not in branches(work)
+    assert "and its worktree" in out
 
 
 def test_dirty_worktree_keeps_branch(tmp_path, repo):
