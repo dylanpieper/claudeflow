@@ -27,6 +27,8 @@ flowchart TD
 - **Reviews**: 
   - roborev reviews each commit in the background.
   - Claude fixes the findings when I approve.
+  - When a repo turns on Copilot code review, Claude watches each PR that it opens for review.
+    It handles Copilot's comments like roborev findings and cleans up the branch after the merge.
 - **Secrets** stay out of the logs.
   - In local development, Claude runs each command that needs a secret through dotenvx, which redacts the output.
   - The dotenvx private key stays in the macOS Keychain, not in `.env.keys`. Deployed apps use Azure Key Vault.
@@ -49,8 +51,8 @@ Download the files to `~/.claude`:
 
 ```
 base=https://raw.githubusercontent.com/dylanpieper/claudeflow/main
-for f in CLAUDE.md statusline.sh hooks/{git-commit,gh-pr,git-merge}-guard.sh hooks/md-list-check.sh hooks/{transcript-redact,cli-guard}.py \
-  rules/{r,python,web,data,roborev}.md \
+for f in CLAUDE.md statusline.sh hooks/{git-commit,gh-pr,git-merge}-guard.sh hooks/{md-list-check,copilot-watch-hook,pr-watch}.sh \
+  hooks/{transcript-redact,cli-guard}.py rules/{r,python,web,data,roborev,copilot}.md \
   skills/{research-writing,viz,dotenvx,why}/SKILL.md agents/why-reviewer.md \
   skills/viz/references/{r,grammar-style,python,web}.md dcg/config.toml dcg/packs/{macos,duckdb}.yaml; do
   curl -fsSL --create-dirs "$base/$f" -o ~/.claude/$f
@@ -89,6 +91,10 @@ The `pluginConfigs` entry makes Claude read `AGENTS.md` with `CLAUDE.md` (Claude
       {
         "matcher": "Write|Edit",
         "hooks": [{ "type": "command", "command": "$HOME/.claude/hooks/md-list-check.sh", "timeout": 10 }]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [{ "type": "command", "command": "$HOME/.claude/hooks/copilot-watch-hook.sh", "timeout": 15 }]
       }
     ],
     "SessionEnd": [
