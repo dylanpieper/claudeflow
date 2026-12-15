@@ -1,10 +1,11 @@
 #!/bin/bash
 # PostToolUse hook for Bash.
-# After `gh pr create`, `gh pr new`, or `gh pr ready`, checks whether the PR is open for review
-# and whether the base branch rules include Copilot code review.
-# If both are true, tells Claude to watch the PR with pr-watch.sh and to follow rules/copilot.md.
-# Otherwise, and on any error, prints nothing.
-# Limits: reads the command text only. A segment counts only when gh is its first word.
+# After `gh pr create`, `gh pr new`, or `gh pr ready`, checks whether the PR is open for review.
+# If it is, tells Claude to watch the PR with pr-watch.sh and to follow rules/pr-watch.md,
+# and says whether the base branch rules include Copilot code review.
+# For a draft PR, and on any error before the rules lookup, prints nothing.
+# Limits: reads the command text only. A segment counts only when gh is its first word,
+# after any leading env or VAR=value words. A path to gh also counts.
 
 input=$(</dev/stdin)
 command -v jq >/dev/null || exit 0
@@ -79,11 +80,16 @@ number=$(jq -r '.number' <<<"$pr")
 url=$(jq -r '.url' <<<"$pr")
 base=$(jq -r '.baseRefName' <<<"$pr")
 
-rules=$(gh api "repos/{owner}/{repo}/rules/branches/$base" 2>/dev/null) || exit 0
-jq -e 'any(.[]?; .type == "copilot_code_review")' <<<"$rules" >/dev/null || exit 0
+# A failed rules lookup counts as no Copilot review. The watch still starts.
+if rules=$(gh api "repos/{owner}/{repo}/rules/branches/$base" 2>/dev/null) &&
+  jq -e 'any(.[]?; .type == "copilot_code_review")' <<<"$rules" >/dev/null; then
+  copilot="Copilot code review is on, so expect a Copilot review."
+else
+  copilot="Copilot code review is off, so the user will likely merge soon. Watch for the merge, then clean up."
+fi
 
-context="Copilot code review is on for PR #$number ($url). \
+context="PR #$number ($url) is open for review. $copilot \
 Start the Monitor tool on \`\$HOME/.claude/hooks/pr-watch.sh $number\` from this repository, \
-and react to each line as ~/.claude/rules/copilot.md says."
+and react to each line as ~/.claude/rules/pr-watch.md says."
 jq -n --arg c "$context" '{hookSpecificOutput: {hookEventName: "PostToolUse", additionalContext: $c}}'
 exit 0

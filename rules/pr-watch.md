@@ -1,8 +1,11 @@
-# Copilot PR watch
+# PR watch
 
-After Claude opens a pull request for review, `hooks/copilot-watch-hook.sh` checks the base branch rules.
-When they include Copilot code review, the hook tells Claude to watch the PR.
+After Claude opens a pull request for review, `hooks/pr-watch-hook.sh` tells Claude to watch it.
+The hook also says whether the base branch rules include Copilot code review.
 
+- Watch every PR that is open for review, also when Copilot review is off.
+  With no Copilot review, it is usually a personal project that I merge soon.
+  The watch then exists mainly to clean up after the merge.
 - Start the Monitor tool on `$HOME/.claude/hooks/pr-watch.sh <pr>` from the PR's repository.
 - The watcher polls every 60 seconds for up to 24 hours.
   It prints one line for each new event.
