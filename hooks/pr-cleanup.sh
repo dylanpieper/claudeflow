@@ -26,6 +26,7 @@ base=$(jq -r .baseRefName <<<"$info")
 [[ $state == MERGED ]] || stop "PR $pr is $state, not merged. Nothing changed."
 
 git fetch -q --prune origin || stop "git fetch failed."
+removed_tree=
 
 if git show-ref -q --verify "refs/heads/$branch"; then
   tip=$(git rev-parse "refs/heads/$branch")
@@ -41,6 +42,7 @@ if git show-ref -q --verify "refs/heads/$branch"; then
     $0 == b { print path }')
   if [[ -n $tree && $tree != "$here" ]]; then
     git worktree remove "$tree" || stop "worktree $tree has uncommitted changes. Kept it and the branch."
+    removed_tree=" and its worktree"
   fi
 fi
 
@@ -52,7 +54,7 @@ git pull -q --ff-only origin "$base" || stop "cannot fast-forward $base."
 
 if git show-ref -q --verify "refs/heads/$branch"; then
   git branch -q -D "$branch" || stop "cannot delete $branch."
-  echo "pr-cleanup: PR $pr merged. Removed $branch${tree:+ and its worktree}, and $base is at $(git rev-parse --short HEAD)."
+  echo "pr-cleanup: PR $pr merged. Removed $branch$removed_tree, and $base is at $(git rev-parse --short HEAD)."
 else
   echo "pr-cleanup: PR $pr merged. $branch was already gone, and $base is at $(git rev-parse --short HEAD)."
 fi
