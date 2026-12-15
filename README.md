@@ -205,6 +205,13 @@ claude plugin install shiny@posit-dev-skills --scope local
 
 Run `roborev init` in each repository that you want to review.
 
+Claude keeps superpowers specs and plans in `.superpowers/` in each project.
+Add the folder to the global git ignore file, so that no repository commits it.
+
+```
+mkdir -p ~/.config/git && echo '.superpowers/' >> ~/.config/git/ignore
+```
+
 ## Secrets and logs
 
 Session transcripts in `~/.claude/projects/` keep secrets as plain text.
