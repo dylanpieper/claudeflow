@@ -44,7 +44,8 @@ def comment(cid, login):
 
 
 def run(tmp_path, views, comments=([],), issue=([],), me=("me",), interval="0", max_s="30"):
-    stub = tmp_path / "bin"
+    # Each run gets its own stub folder, so a test can restart the watcher with new fixtures.
+    stub = tmp_path / f"bin{len(list(tmp_path.glob('bin*')))}"
     stub.mkdir()
     gh = stub / "gh"
     gh.write_text(STUB)
@@ -72,11 +73,45 @@ def run(tmp_path, views, comments=([],), issue=([],), me=("me",), interval="0", 
         "PATH": f"{stub}:{os.environ['PATH']}",
         "PR_WATCH_INTERVAL": interval,
         "PR_WATCH_MAX": max_s,
+        "PR_WATCH_STATE_DIR": str(tmp_path / "state"),
     }
     result = subprocess.run(
-        [BASH, str(SCRIPT), "12"], env=env, capture_output=True, text=True, timeout=20
+        [BASH, str(SCRIPT), "12"],
+        env=env,
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        timeout=20,
     )
     return result.returncode, result.stdout.splitlines()
+
+
+def state_files(tmp_path):
+    return list((tmp_path / "state").glob("*")) if (tmp_path / "state").exists() else []
+
+
+def test_restart_prints_only_new_events(tmp_path):
+    old = review(70, "copilot-pull-request-reviewer[bot]")
+    _, first = run(tmp_path, [view(reviews=[old])], comments=[[comment(71, "alice")]], max_s="0")
+    assert first == ["copilot-review 70", "comment 71 alice", "timeout"]
+    new = comment(72, "alice")
+    _, second = run(
+        tmp_path,
+        [view(reviews=[old]), view("MERGED", [old])],
+        comments=[[comment(71, "alice"), new]],
+    )
+    assert second == ["comment 72 alice", "merged"]
+
+
+def test_state_removed_after_merge(tmp_path):
+    run(tmp_path, [view(reviews=[review(80, "alice", "APPROVED")])], max_s="0")
+    assert state_files(tmp_path)
+    run(tmp_path, [view("MERGED")])
+    assert state_files(tmp_path) == []
+
+
+def test_default_interval_is_15_seconds():
+    assert 'interval=${PR_WATCH_INTERVAL:-15}' in SCRIPT.read_text()
 
 
 def test_copilot_review_printed_once(tmp_path):
