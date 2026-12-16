@@ -2,11 +2,12 @@
 # Cleans up after a merged pull request: pr-cleanup.sh <pr>
 # Run it from the PR's repository after pr-watch.sh prints `merged`.
 # Steps: prune, remove the PR branch's worktree, switch to the base branch,
-# fast-forward it, and delete the local PR branch.
-# It deletes the branch only when all of these are true, so it needs no approval prompt:
+# fast-forward it, delete the local PR branch, and delete the PR branch on origin.
+# It deletes the branches only when all of these are true, so it needs no approval prompt:
 #   - GitHub reports the PR as MERGED.
 #   - The local branch has no commits that are not in the PR on GitHub.
 #   - The worktree and the current checkout have no uncommitted changes.
+#   - For the branch on origin: the PR is not from a fork, and the branch tip is still the PR head.
 # Otherwise it stops, changes nothing more, and says why (exit 1).
 
 set -u
@@ -18,11 +19,12 @@ stop() {
 }
 
 command -v jq >/dev/null || stop "jq is not on PATH."
-info=$(gh pr view "$pr" --json state,headRefName,headRefOid,baseRefName 2>/dev/null) || stop "cannot read PR $pr with gh."
+info=$(gh pr view "$pr" --json state,headRefName,headRefOid,baseRefName,isCrossRepository 2>/dev/null) || stop "cannot read PR $pr with gh."
 state=$(jq -r .state <<<"$info")
 branch=$(jq -r .headRefName <<<"$info")
 head=$(jq -r .headRefOid <<<"$info")
 base=$(jq -r .baseRefName <<<"$info")
+fork=$(jq -r .isCrossRepository <<<"$info")
 [[ $state == MERGED ]] || stop "PR $pr is $state, not merged. Nothing changed."
 
 git fetch -q --prune origin || stop "git fetch failed."
@@ -54,7 +56,19 @@ git pull -q --ff-only origin "$base" || stop "cannot fast-forward $base."
 
 if git show-ref -q --verify "refs/heads/$branch"; then
   git branch -q -D "$branch" || stop "cannot delete $branch."
-  echo "pr-cleanup: PR $pr merged. Removed $branch$removed_tree, and $base is at $(git rev-parse --short HEAD)."
+  local_msg="Removed $branch$removed_tree"
 else
-  echo "pr-cleanup: PR $pr merged. $branch was already gone, and $base is at $(git rev-parse --short HEAD)."
+  local_msg="$branch was already gone locally"
 fi
+
+# The lease deletes the branch on origin only if its tip is still the PR head.
+if [[ $fork == true ]]; then
+  remote_msg="the branch is on a fork, so origin is unchanged"
+elif ! git show-ref -q --verify "refs/remotes/origin/$branch"; then
+  remote_msg="origin/$branch was already gone"
+elif push_err=$(git push -q --force-with-lease="refs/heads/$branch:$head" origin --delete "$branch" 2>&1); then
+  remote_msg="deleted origin/$branch"
+else
+  stop "PR $pr merged. $local_msg, and $base is at $(git rev-parse --short HEAD). Kept origin/$branch: $(grep -m 1 -E '^( ! |fatal:|error:)' <<<"$push_err" | sed 's/^ *//')"
+fi
+echo "pr-cleanup: PR $pr merged. $local_msg, $remote_msg, and $base is at $(git rev-parse --short HEAD)."

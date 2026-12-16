@@ -29,7 +29,9 @@ The hook also says whether the base branch rules include Copilot code review.
 - `approved <login>`: tell me. Do not merge. I approve each merge.
 - `merged`: run `$HOME/.claude/hooks/pr-cleanup.sh <pr>` from the same folder, and tell me its last line.
   - It prunes, removes the PR branch's worktree, switches to the base branch, fast-forwards it, and deletes the local branch.
-  - It deletes the branch only when GitHub reports the PR as merged and the branch has no commits that are not in the PR.
+    Then it deletes the PR branch on `origin`.
+  - It deletes the local branch only when GitHub reports the PR as merged and the branch has no commits that are not in the PR.
+  - It deletes the branch on `origin` only when the PR is not from a fork and the branch tip is still the PR head.
   - When it stops (exit 1), tell me why and change nothing yourself.
 - `closed`: tell me. Delete nothing.
 - `timeout`: start the watch again from the same folder, with no message to me.

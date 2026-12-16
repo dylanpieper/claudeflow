@@ -38,9 +38,12 @@ def commit(cwd, name):
     git(cwd, "commit", "-qm", name)
 
 
-@pytest.fixture
-def repo(tmp_path):
-    """A clone on branch `feature`, pushed, then squash-merged into main on the origin."""
+def make_repo(tmp_path, keep_remote=False):
+    """A clone on branch `feature`, pushed, then squash-merged into main on the origin.
+
+    With keep_remote, `feature` stays on the origin, as when GitHub does not auto-delete it.
+    Returns the clone, the PR head SHA, and a second clone of the origin.
+    """
     origin = tmp_path / "origin.git"
     git(tmp_path, "init", "-q", "--bare", "-b", "main", str(origin))
     work = tmp_path / "work"
@@ -57,17 +60,34 @@ def repo(tmp_path):
     git(other, "merge", "-q", "--squash", "origin/feature")
     git(other, "commit", "-qm", "Squash feature")
     git(other, "push", "-q", "origin", "main")
-    git(other, "push", "-q", "origin", "--delete", "feature")
+    if not keep_remote:
+        git(other, "push", "-q", "origin", "--delete", "feature")
+    return work, head, other
+
+
+@pytest.fixture
+def repo(tmp_path):
+    work, head, _ = make_repo(tmp_path)
     return work, head
 
 
-def run(tmp_path, cwd, state="MERGED", head=None):
+def remote_branches(cwd):
+    return git(cwd, "ls-remote", "--heads", "origin")
+
+
+def run(tmp_path, cwd, state="MERGED", head=None, fork=False):
     stub = tmp_path / "bin"
     stub.mkdir(exist_ok=True)
     gh = stub / "gh"
     gh.write_text(STUB)
     gh.chmod(0o755)
-    pr = {"state": state, "headRefName": "feature", "headRefOid": head or "0" * 40, "baseRefName": "main"}
+    pr = {
+        "state": state,
+        "headRefName": "feature",
+        "headRefOid": head or "0" * 40,
+        "baseRefName": "main",
+        "isCrossRepository": fork,
+    }
     (stub / "pr.json").write_text(json.dumps(pr))
     result = subprocess.run(
         [BASH, str(SCRIPT), "7"],
@@ -154,3 +174,31 @@ def test_branch_already_gone(tmp_path, repo):
     code, out = run(tmp_path, work, head=head)
     assert code == 0, out
     assert git(work, "rev-parse", "main") == git(work, "rev-parse", "origin/main")
+
+
+def test_origin_branch_is_deleted(tmp_path):
+    work, head, _ = make_repo(tmp_path, keep_remote=True)
+    code, out = run(tmp_path, work, head=head)
+    assert code == 0, out
+    assert "refs/heads/feature" not in remote_branches(work)
+    assert "deleted origin/feature" in out
+
+
+def test_newer_origin_commit_keeps_origin_branch(tmp_path):
+    work, head, other = make_repo(tmp_path, keep_remote=True)
+    git(other, "switch", "-qc", "feature", "origin/feature")
+    commit(other, "late.txt")
+    git(other, "push", "-q", "origin", "feature")
+    code, out = run(tmp_path, work, head=head)
+    assert code != 0
+    assert "Kept origin/feature" in out and "rejected" in out
+    assert "refs/heads/feature" in remote_branches(work)
+    assert "feature" not in branches(work)
+
+
+def test_fork_leaves_origin_alone(tmp_path):
+    work, head, _ = make_repo(tmp_path, keep_remote=True)
+    code, out = run(tmp_path, work, head=head, fork=True)
+    assert code == 0, out
+    assert "refs/heads/feature" in remote_branches(work)
+    assert "fork" in out
