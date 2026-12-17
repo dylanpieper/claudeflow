@@ -1,0 +1,8 @@
+{
+  "name": "claudeflow-browser",
+  "private": true,
+  "description": "Pinned Playwright for headless browser tests in projects that have no Playwright of their own.",
+  "dependencies": {
+    "playwright": "1.66.0"
+  }
+}
