@@ -28,6 +28,9 @@ For all other rules, a project `AGENTS.md` or `CLAUDE.md` overrides this file.
 - To delete files or folders, move them to the Trash with `trash <path>` (macOS 15 or later).
   - Do not use `rm -rf`.
   - Use `rm` or `rm -r` only for temporary files and folders that you made in this session.
+- After you drive tests with Chrome, clean up the Dock.
+  Quit the browser that the tests started, then run `$HOME/.claude/hooks/dock-recents-clean.py`.
+  It removes the Chrome copies from the recent-apps area and keeps the pinned icon.
 
 ## Git and PRs
 
