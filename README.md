@@ -33,7 +33,7 @@ flowchart TD
     When a repo turns on Copilot code review, Claude handles Copilot's comments like roborev findings,
     replies on each thread, and resolves the threads that Copilot started.
   - When GitHub shows an approval of the PR's head commit and no change request, Claude merges the PR with no prompt.
-- **Dock**: after Claude drives tests with Chrome, it removes the Chrome copies from the recent-apps area of the Dock.
+- **Browser tests** run in the headless Chromium of Playwright, so no browser window opens and the Dock stays clean.
 - **Secrets** stay out of the logs.
   - In local development, Claude runs each command that needs a secret through dotenvx, which redacts the output.
   - The dotenvx private key stays in the macOS Keychain, not in `.env.keys`. Deployed apps use Azure Key Vault.
@@ -51,31 +51,39 @@ Requirements:
 - macOS 15 or later, for the `trash` command.
 - Claude Code v2.1.285 or later.
 - `jq`, `python3`, `git`, Homebrew, and `uv`.
+- Node and `npm`, for the pinned Playwright in `browser/` (Playwright 1.66.0).
 
 Download the files to `~/.claude`:
 
 ```
 base=https://raw.githubusercontent.com/dylanpieper/claudeflow/main
 for f in CLAUDE.md statusline.sh hooks/{git-commit,gh-pr,git-merge}-guard.sh hooks/{md-list-check,pr-watch-hook,pr-watch,pr-cleanup}.sh \
-  hooks/{transcript-redact,cli-guard,dock-recents-clean}.py hooks/gh-pr-approved.jq rules/{r,python,web,data,roborev,pr-watch}.md skills/viz/scripts/style-preview.{py,html} \
+  hooks/{transcript-redact,cli-guard}.py hooks/gh-pr-approved.jq rules/{r,python,web,data,roborev,pr-watch}.md skills/viz/scripts/style-preview.{py,html} \
   skills/{research-writing,viz,dotenvx,impact}/SKILL.md agents/impact-reviewer.md \
-  skills/viz/references/{r,grammar-style,python,web}.md dcg/config.toml dcg/packs/macos.yaml; do
+  skills/viz/references/{r,grammar-style,python,web}.md dcg/config.toml dcg/packs/macos.yaml browser/package{,-lock}.json; do
   curl -fsSL --create-dirs "$base/$f" -o ~/.claude/$f
 done
-chmod +x ~/.claude/hooks/*.sh ~/.claude/hooks/dock-recents-clean.py
+chmod +x ~/.claude/hooks/*.sh
+```
+
+Install the pinned Playwright and its headless Chromium shell.
+The shell goes to the shared cache in `~/Library/Caches/ms-playwright`.
+
+```
+cd ~/.claude/browser
+npm ci
+npx playwright install --only-shell chromium
 ```
 
 Merge this into `~/.claude/settings.json`. The hooks and the status line need `jq`.
 The `pluginConfigs` entry makes Claude read `AGENTS.md` with `CLAUDE.md` (Claude Code v2.1.285 or later).
-The `allow` entries let Claude run the PR cleanup and Dock cleanup scripts with no prompt. Change `<you>` to your user name.
+The `allow` entry lets Claude run the PR cleanup script with no prompt. Change `<you>` to your user name.
 
 ```
 {
   "permissions": {
     "allow": [
-      "Bash(/Users/<you>/.claude/hooks/pr-cleanup.sh:*)",
-      "Bash(/Users/<you>/.claude/hooks/dock-recents-clean.py:*)",
-      "Bash($HOME/.claude/hooks/dock-recents-clean.py:*)"
+      "Bash(/Users/<you>/.claude/hooks/pr-cleanup.sh:*)"
     ]
   },
   "statusLine": { "type": "command", "command": "bash ~/.claude/statusline.sh" },
