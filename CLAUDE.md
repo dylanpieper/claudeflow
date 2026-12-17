@@ -8,6 +8,7 @@
 These two rules apply even when a project says otherwise:
 
 - Get human approval separately before each commit, pull request, and merge.
+  An approval of a PR on GitHub counts as approval for its merge (see `rules/pr-watch.md`).
 - Do not commit directly to the default branch (usually `main`).
   - Exceptions: early prototypes, initial work with large batches of changes,
     and repos with no active collaborators.
