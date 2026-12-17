@@ -20,6 +20,7 @@ flowchart TD
   It answers each why from evidence and reports the gaps and how to tell the story.
 - **Approvals**: 
   - I approve each commit, pull request, and merge.
+    A reviewer's approval on GitHub counts as approval for that merge.
   - Claude cannot commit to the default branch.
     For early prototypes and solo repos, Claude gives me the commit command to run myself.
 - **CLIs**: I approve each call to a sensitive CLI, such as `az`, `sf`, or `curl`.
@@ -28,7 +29,10 @@ flowchart TD
   - roborev reviews each commit in the background.
   - Claude fixes the findings when I approve.
   - Claude watches each PR that it opens for review, and cleans up the branch after the merge with no approval prompt.
-    When a repo turns on Copilot code review, Claude handles Copilot's comments like roborev findings.
+    When a repo turns on Copilot code review, Claude handles Copilot's comments like roborev findings,
+    replies on each thread, and resolves the threads that Copilot started.
+  - When GitHub shows an approval of the PR's head commit and no change request, Claude merges the PR with no prompt.
+- **Dock**: after Claude drives tests with Chrome, it removes the Chrome copies from the recent-apps area of the Dock.
 - **Secrets** stay out of the logs.
   - In local development, Claude runs each command that needs a secret through dotenvx, which redacts the output.
   - The dotenvx private key stays in the macOS Keychain, not in `.env.keys`. Deployed apps use Azure Key Vault.
@@ -52,21 +56,27 @@ Download the files to `~/.claude`:
 ```
 base=https://raw.githubusercontent.com/dylanpieper/claudeflow/main
 for f in CLAUDE.md statusline.sh hooks/{git-commit,gh-pr,git-merge}-guard.sh hooks/{md-list-check,pr-watch-hook,pr-watch,pr-cleanup}.sh \
-  hooks/{transcript-redact,cli-guard}.py rules/{r,python,web,data,roborev,pr-watch}.md skills/viz/scripts/style-preview.{py,html} \
+  hooks/{transcript-redact,cli-guard,dock-recents-clean}.py hooks/gh-pr-approved.jq rules/{r,python,web,data,roborev,pr-watch}.md skills/viz/scripts/style-preview.{py,html} \
   skills/{research-writing,viz,dotenvx,why}/SKILL.md agents/why-reviewer.md \
   skills/viz/references/{r,grammar-style,python,web}.md dcg/config.toml dcg/packs/macos.yaml; do
   curl -fsSL --create-dirs "$base/$f" -o ~/.claude/$f
 done
-chmod +x ~/.claude/hooks/*.sh
+chmod +x ~/.claude/hooks/*.sh ~/.claude/hooks/dock-recents-clean.py
 ```
 
 Merge this into `~/.claude/settings.json`. The hooks and the status line need `jq`.
 The `pluginConfigs` entry makes Claude read `AGENTS.md` with `CLAUDE.md` (Claude Code v2.1.285 or later).
-The `allow` entry lets Claude run the PR cleanup script with no prompt. Change `<you>` to your user name.
+The `allow` entries let Claude run the PR cleanup and Dock cleanup scripts with no prompt. Change `<you>` to your user name.
 
 ```
 {
-  "permissions": { "allow": ["Bash(/Users/<you>/.claude/hooks/pr-cleanup.sh:*)"] },
+  "permissions": {
+    "allow": [
+      "Bash(/Users/<you>/.claude/hooks/pr-cleanup.sh:*)",
+      "Bash(/Users/<you>/.claude/hooks/dock-recents-clean.py:*)",
+      "Bash($HOME/.claude/hooks/dock-recents-clean.py:*)"
+    ]
+  },
   "statusLine": { "type": "command", "command": "bash ~/.claude/statusline.sh" },
   "hooks": {
     "PreToolUse": [
