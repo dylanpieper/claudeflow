@@ -2,6 +2,13 @@
 # PreToolUse hook for Bash.
 # Asks the user to approve each `gh pr merge`, `gh pr create`, and `gh pr new`.
 # Asks the user to approve each `gh api` call that can write, because a write can open or merge a PR.
+# Allows these exact commands from the PR watch (rules/pr-watch.md) with no prompt:
+#   `gh pr merge <n> --merge|--squash|--rebase [--delete-branch] [-R <repo>]` when GitHub shows an approval
+#     of the head commit and no change request (`gh pr view` with the filter in gh-pr-approved.jq),
+#   a reply to a PR review comment with its body in single quotes (no file form, which could post any file),
+#   the `resolveReviewThread` GraphQL mutation for one thread,
+#   the GraphQL query that lists a PR's review threads.
+# Each must be the whole command, with no other command before or after it.
 # Asks for each command that mentions `gh` when `jq` is missing, because the hook cannot parse it.
 # Other commands get no decision.
 # Limits: the hook reads the command text only.
@@ -20,6 +27,7 @@ if ! command -v jq >/dev/null; then
   exit 0
 fi
 command=$(jq -r '.tool_input.command // empty' <<<"$input")
+cwd=$(jq -r '.cwd // empty' <<<"$input")
 
 [[ $command == *gh* ]] || exit 0
 
@@ -113,6 +121,45 @@ check_segment() {
 }
 
 command=${command//$'\\\n'/ }
+
+seg_re='[A-Za-z0-9_-][A-Za-z0-9._-]*'
+name_re="($seg_re|\\.$seg_re)"
+repo_path_re="repos/($name_re|\\{owner\\})/($name_re|\\{repo\\})"
+merge_re="^gh pr merge ([0-9]+) --(merge|squash|rebase)( --delete-branch)?( (-R|--repo) ($name_re/$name_re))?$"
+reply_re="^gh api (-X POST |--method POST )?$repo_path_re/pulls/[0-9]+/comments/[0-9]+/replies -f body='[^']*'$"
+resolve_re="^gh api graphql -f query='mutation\\(\\\$id: ID!\\) \\{ resolveReviewThread\\(input: \\{threadId: \\\$id\\}\\) \\{ thread \\{ isResolved \\} \\} \\}' -f id=[A-Za-z0-9_=-]+$"
+threads_q='query($o: String!, $r: String!, $n: Int!) { repository(owner: $o, name: $r) { pullRequest(number: $n) { reviewThreads(first: 100) { nodes { id isResolved comments(first: 1) { nodes { databaseId author { login } } } } } } } }'
+threads_cmd="gh api graphql -f query='$threads_q' "
+threads_args_re="^-f o=$name_re -f r=$name_re -F n=[0-9]+$"
+approved_q=$(<"${BASH_SOURCE[0]%/*}/gh-pr-approved.jq")
+
+allow() {
+  printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"allow","permissionDecisionReason":"%s"}}\n' "$1"
+  exit 0
+}
+
+# Succeeds when PR $1 (in repo $2, or the repo in $cwd) has an approval of its head commit and no change request.
+is_approved() {
+  local -a repo=()
+  [[ -n $approved_q ]] || return 1
+  [[ -n $2 ]] && repo=(-R "$2")
+  [[ $(cd "${cwd:-.}" 2>/dev/null && gh pr view "$1" "${repo[@]}" --json reviewDecision,latestReviews,headRefOid -q "$approved_q" 2>/dev/null) == yes ]]
+}
+
+single=${command#"${command%%[![:space:]]*}"}
+single=${single%"${single##*[![:space:]]}"}
+if [[ $single != *$'\n'* ]]; then
+  if [[ $single =~ $merge_re ]]; then
+    is_approved "${BASH_REMATCH[1]}" "${BASH_REMATCH[6]}" && allow "GitHub shows an approval of this pull request's head commit."
+  elif [[ $single =~ $reply_re ]]; then
+    allow "The PR watch replies on a review thread."
+  elif [[ $single =~ $resolve_re ]]; then
+    allow "The PR watch resolves a review thread."
+  elif [[ $single == "$threads_cmd"* && ${single#"$threads_cmd"} =~ $threads_args_re ]]; then
+    allow "The PR watch lists review threads."
+  fi
+fi
+
 while IFS= read -r segment; do
   check_segment "$segment"
 done < <(split_command "$command")

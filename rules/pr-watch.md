@@ -25,8 +25,20 @@ The hook also says whether the base branch rules include Copilot code review.
     prove it, then explain the fix and wait for my OK, or skip or disprove it with the reason.
   - Put each fix in a new commit, because the PR branch is pushed.
   - After you push, reply on each thread with what you fixed, skipped, or disproved, and the SHA.
+    Run `gh api repos/{owner}/{repo}/pulls/<pr>/comments/<id>/replies -f body='<reply>'`.
+    Keep the reply on one line with no apostrophe, for example "does not" for "doesn't".
+  - After you reply on a thread that Copilot started, resolve it.
+    Find the thread ID, which starts with `PRRT_`, with
+    `gh api graphql -f query='query($o: String!, $r: String!, $n: Int!) { repository(owner: $o, name: $r) { pullRequest(number: $n) { reviewThreads(first: 100) { nodes { id isResolved comments(first: 1) { nodes { databaseId author { login } } } } } } } }' -f o=<owner> -f r=<repo> -F n=<pr>`.
+    Then run
+    `gh api graphql -f query='mutation($id: ID!) { resolveReviewThread(input: {threadId: $id}) { thread { isResolved } } }' -f id=<thread id>`.
     Do not resolve a thread that a human started.
-- `approved <login>`: tell me. Do not merge. I approve each merge.
+  - Run each of these commands alone, in the exact form above.
+    Then `gh-pr-guard.sh` allows it with no prompt.
+- `approved <login>`: run `gh pr merge <pr> --merge` alone, and tell me.
+  Use `--squash` or `--rebase` instead when the repository uses that merge method.
+  `gh-pr-guard.sh` allows the merge with no prompt only when GitHub shows an approval of the head commit and no change request.
+  If it asks, stop and tell me. Do not work around the hook.
 - `merged`: run `$HOME/.claude/hooks/pr-cleanup.sh <pr>` from the same folder, and tell me its last line.
   - It prunes, removes the PR branch's worktree, switches to the base branch, fast-forwards it, and deletes the local branch.
     Then it deletes the PR branch on `origin`.
