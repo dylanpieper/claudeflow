@@ -44,7 +44,11 @@ The hook also says whether the base branch rules include Copilot code review.
     Then it deletes the PR branch on `origin`.
   - It deletes the local branch only when GitHub reports the PR as merged and the branch has no commits that are not in the PR.
   - It deletes the branch on `origin` only when the PR is not from a fork and the branch tip is still the PR head.
+  - It moves `.superpowers/<branch>/` of the current checkout and of the branch's worktree to the Trash.
+    The folders of other branches stay.
   - When it stops (exit 1), tell me why and change nothing yourself.
+  - After it succeeds, move the `sdd/` and `brainstorm/` folders in `.superpowers/` that you made in this session to the Trash.
+    Tell me which ones.
 - `closed`: tell me. Delete nothing.
 - `timeout`: start the watch again from the same folder, with no message to me.
   After 24 hours of watching, stop and tell me.
