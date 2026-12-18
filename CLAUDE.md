@@ -44,6 +44,8 @@ For all other rules, a project `AGENTS.md` or `CLAUDE.md` overrides this file.
 - Do the steps that the conventions require, for example a draft PR or an AI-use statement.
 - Start each PR description with the issue that the PR fixes or the feature that it adds.
   When it applies, add a user story or the user's perspective.
+- Before you open or update a PR, check that `AGENTS.md`, `README.md`, and the docs match the branch.
+  Fix them in the same PR.
 - In each PR description, name the model and its version, not only the tool.
   - Put it in the AI-use statement or the attribution line: `Claude Code (<model> <version>)`.
   - Name only the model that runs the main session, not subagent models.
@@ -90,9 +92,22 @@ For all other rules, a project `AGENTS.md` or `CLAUDE.md` overrides this file.
 
 ## Plans and tasks
 
-- Put specs in `.superpowers/specs/` and plans in `.superpowers/plans/` at the project root.
-  - Git ignores `.superpowers/` through the global ignore file, so these files stay local.
-  - Do this even when a skill (for example superpowers) names a different folder.
+Put specs in `.superpowers/<branch>/specs/` and plans in `.superpowers/<branch>/plans/` at the project root.
+Do this even when a skill (for example superpowers) names a different folder.
+Git ignores `.superpowers/` through the global ignore file, so these files stay local.
+After the PR merges, `pr-cleanup.sh` moves the folder of that branch to the Trash.
+
+## AGENTS.md
+
+- Give the rules and the current context at a high level.
+  Link to the repo docs for the details.
+- Do not micromanage. Do not put specs or detailed plans in it.
+- It is not a record of past changes. The commit history and the docs keep that record.
+- Keep local plans in `.superpowers/<branch>/`.
+  A shared high-level roadmap can go in `AGENTS.md`, with links to the planning docs (for example `docs/plans/roadmap.md`).
+- Do not name a PR that is open or not merged.
+  When it merges, that text is out of date.
+- Keep `AGENTS.md` current when a PR merges.
 - In `AGENTS.md` and other docs that agents edit, do not keep completed tasks.
   - After you complete a task or a batch of tasks, remove those tasks.
     Do not only mark them as done.

@@ -15,6 +15,7 @@ flowchart TD
 - **Rules**: each session starts with the rules in [CLAUDE.md](CLAUDE.md).
   - Approval gates, shell habits, git conventions, and technical writing style.
   - R, Python, web, and data preferences.
+  - How to write `AGENTS.md`: high-level rules and context that link to the docs, current at each merge.
 - **Skills:** research writing style, visualization, and secrets when a task needs them.
 - **Impact**: `/impact` starts a read-only agent that checks how much a change or a concern really affects users.
   It looks at the behavior in the changed system and rates the significance (High, Medium, Low, or None).
@@ -29,7 +30,9 @@ flowchart TD
 - **Reviews**: 
   - roborev reviews each commit in the background.
   - Claude fixes the findings when I approve.
-  - Claude watches each PR that it opens for review, and cleans up the branch after the merge with no approval prompt.
+  - Before Claude opens or updates a PR, it checks that `AGENTS.md`, the README, and the docs match the branch.
+  - Claude watches each PR that it opens for review.
+    After the merge, it cleans up the branch and its `.superpowers/<branch>/` folder with no approval prompt.
     When a repo turns on Copilot code review, Claude handles Copilot's comments like roborev findings,
     replies on each thread, and resolves the threads that Copilot started.
   - When GitHub shows an approval of the PR's head commit and no change request, Claude merges the PR with no prompt.
@@ -233,7 +236,7 @@ claude plugin install shiny@posit-dev-skills --scope local
 
 Run `roborev init` in each repository that you want to review.
 
-Claude keeps superpowers specs and plans in `.superpowers/` in each project.
+Claude keeps superpowers specs and plans in `.superpowers/<branch>/` in each project.
 Add the folder to the global git ignore file, so that no repository commits it.
 
 ```
