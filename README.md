@@ -39,6 +39,7 @@ flowchart TD
   - The dotenvx private key stays in the macOS Keychain, not in `.env.keys`. Deployed apps use Azure Key Vault.
   - At the end of each session, a hook redacts the keys that trufflehog finds in the transcripts.
 - **Logs** older than 7 days are deleted.
+  agentsview keeps a permanent archive of each session before the files go.
 - **Status line** includes:
   - Model, working directory, context, and plan use.
   - Salesforce org and Azure subscription after Claude uses them.
@@ -262,3 +263,67 @@ claude plugin install log-cleaner@log-cleaner-marketplace
 
 At each session end, `transcript-redact.py` replaces the secrets that trufflehog finds in the transcripts with `[REDACTED:<detector>]`.
 It scans the transcript of the session and the transcripts of the same project changed in the last day (tested with TruffleHog v3.99.2).
+
+## Session archive
+
+[agentsview](https://github.com/kenn-io/agentsview) syncs the session files into `~/.agentsview/sessions.db`.
+A synced session stays in the database after the log cleaner deletes its file.
+A session that is not synced before the cleaner runs is lost,
+so the server must run at all times and with sync on (tested with agentsview v0.42.0).
+
+`agentsview daemon start` does not survive a reboot or a logout.
+A user LaunchAgent runs `agentsview serve` in the foreground, as in the upstream `support/launchd/` example.
+`KeepAlive` with `SuccessfulExit` false restarts the server after a crash, but not after a clean stop.
+Do not add `--no-sync`, because then the server archives nothing.
+
+Install the CLI with `curl -fsSL https://agentsview.io/install.sh | bash`.
+Then stop a server that is already running, and write and load the LaunchAgent.
+launchd does not create the folder for the log files, so make `~/.agentsview` first.
+The heredoc puts in the absolute paths of this Mac.
+
+```
+agentsview daemon stop
+mkdir -p ~/.agentsview
+cat > ~/Library/LaunchAgents/io.agentsview.serve.plist <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>io.agentsview.serve</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>$(command -v agentsview)</string>
+    <string>serve</string>
+    <string>--no-browser</string>
+  </array>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>
+  <key>ThrottleInterval</key><integer>10</integer>
+  <key>WorkingDirectory</key><string>$HOME</string>
+  <key>StandardOutPath</key><string>$HOME/.agentsview/serve.launchd.out.log</string>
+  <key>StandardErrorPath</key><string>$HOME/.agentsview/serve.launchd.err.log</string>
+</dict>
+</plist>
+EOF
+plutil -lint ~/Library/LaunchAgents/io.agentsview.serve.plist
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/io.agentsview.serve.plist
+```
+
+Check that the server runs with sync on and that the archive grows.
+`launchctl print` must show `state = running`, and the daemon file must show `"no_sync": "false"`.
+`agentsview serve status` gives the URL. The session count in `/api/v1/stats` must be above 0,
+and the message count goes up while a session is active.
+
+```
+launchctl print gui/$(id -u)/io.agentsview.serve | grep 'state ='
+grep no_sync ~/.agentsview/daemon.*.json
+agentsview serve status
+curl -s http://127.0.0.1:8080/api/v1/stats
+```
+
+To remove the LaunchAgent, unload it and move the plist to the Trash.
+
+```
+launchctl bootout gui/$(id -u)/io.agentsview.serve
+trash ~/Library/LaunchAgents/io.agentsview.serve.plist
+```
