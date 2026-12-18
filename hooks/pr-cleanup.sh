@@ -3,6 +3,7 @@
 # Run it from the PR's repository after pr-watch.sh prints `merged`.
 # Steps: prune, remove the PR branch's worktree, switch to the base branch,
 # fast-forward it, delete the local PR branch, and delete the PR branch on origin.
+# It moves .superpowers/<branch>/ of the worktree (before its removal) and of the current checkout to the Trash.
 # It deletes the branches only when all of these are true, so it needs no approval prompt:
 #   - GitHub reports the PR as MERGED.
 #   - The local branch has no commits that are not in the PR on GitHub.
@@ -43,6 +44,13 @@ if git show-ref -q --verify "refs/heads/$branch"; then
     /^worktree / { path = substr($0, 10) }
     $0 == b { print path }')
   if [[ -n $tree && $tree != "$here" ]]; then
+    [[ -z $(git -C "$tree" status --porcelain) ]] ||
+      stop "worktree $tree has uncommitted changes. Kept it and the branch."
+    # git worktree remove deletes ignored files, so move the branch's plans to the Trash first.
+    tree_sp="$tree/.superpowers/$branch"
+    if [[ $branch != *..* && -d $tree_sp ]]; then
+      trash "$tree_sp" 2>/dev/null || stop "trash failed for $tree_sp. Kept the worktree and branch $branch."
+    fi
     git worktree remove "$tree" || stop "worktree $tree has uncommitted changes. Kept it and the branch."
     removed_tree=" and its worktree"
   fi
@@ -59,6 +67,16 @@ if git show-ref -q --verify "refs/heads/$branch"; then
   local_msg="Removed $branch$removed_tree"
 else
   local_msg="$branch was already gone locally"
+fi
+
+# The merged branch's local plans and specs. Git ref names cannot contain `..`, so this is only a guard.
+sp_dir="$(git rev-parse --show-toplevel)/.superpowers/$branch"
+if [[ $branch != *..* && -d $sp_dir ]]; then
+  if trash "$sp_dir" 2>/dev/null; then
+    local_msg+=", trashed .superpowers/$branch"
+  else
+    local_msg+=", kept .superpowers/$branch: trash failed"
+  fi
 fi
 
 # The lease deletes the branch on origin only if its tip is still the PR head.
