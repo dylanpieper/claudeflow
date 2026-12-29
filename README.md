@@ -17,9 +17,6 @@ flowchart TD
   - R, Python, web, and data preferences.
   - How to write `AGENTS.md`: high-level rules and context that link to the docs, current at each merge.
 - **Skills:** research writing style, visualization, and secrets when a task needs them.
-- **Impact**: `/impact` starts a read-only agent that checks how much a change or a concern really affects users.
-  It looks at the behavior in the changed system and rates the significance (High, Medium, Low, or None).
-  It gives a verdict and the next checks to confirm the rating.
 - **Approvals**: 
   - I approve each commit, pull request, and merge.
     A reviewer's approval on GitHub counts as approval for that merge.
@@ -63,7 +60,7 @@ Download the files to `~/.claude`:
 base=https://raw.githubusercontent.com/dylanpieper/claudeflow/main
 for f in CLAUDE.md statusline.sh hooks/{git-commit,gh-pr,git-merge}-guard.sh hooks/{md-list-check,pr-watch-hook,pr-watch,pr-cleanup}.sh \
   hooks/{transcript-redact,cli-guard}.py hooks/gh-pr-approved.jq rules/{r,python,web,data,roborev,pr-watch}.md skills/viz/scripts/style-preview.{py,html} \
-  skills/{research-writing,viz,dotenvx,impact}/SKILL.md agents/impact-reviewer.md \
+  skills/{research-writing,viz,dotenvx}/SKILL.md \
   skills/viz/references/{r,grammar-style,python,web}.md dcg/config.toml dcg/packs/macos.yaml browser/package{,-lock}.json; do
   curl -fsSL --create-dirs "$base/$f" -o ~/.claude/$f
 done
