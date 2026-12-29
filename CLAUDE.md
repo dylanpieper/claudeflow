@@ -123,6 +123,11 @@ After the PR merges, `pr-cleanup.sh` moves the folder of that branch to the Tras
 - Write docs in ASD-STE100 Simplified Technical English. The flow rules above win over STE rules.
 - In docs, state the requirements, environment, and package versions.
 - In docs, do not put comments in code blocks. Explain the outcome in the text around them.
+- Keep docs and sites current. Write them as if the current behavior is the only one that ever existed.
+  - When you change or remove a feature, rewrite or delete the text about it. Do not add a note about the change.
+  - Do not contrast with the old behavior, for example "does X, not Y", "no longer", "now", or "instead of Y".
+    Say "does X". Use "not" only for a limit that a new reader needs to know.
+  - Describe old behavior or state only in a change log or a dedicated migration doc.
 - In Markdown, keep lines short.
   - Split a long item into a short lead line and sub-items.
   - Use a list only for two or more items. Write one item as a sentence.
