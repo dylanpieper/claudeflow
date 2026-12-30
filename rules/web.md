@@ -81,7 +81,7 @@ For a new UI, let me choose the style before you build it.
 
 Keep each layer distinct.
 Dependencies point down: a layer can use other modules in its own layer and the layers below it.
-Routes are the exception: they pass repositories to services but do not call repository methods.
+As an exception, routes pass repositories to services but do not call repository methods.
 Never import from a layer above.
 
 | Layer | Owns | Keep out |

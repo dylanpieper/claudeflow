@@ -119,6 +119,11 @@ After the PR merges, `pr-cleanup.sh` moves the folder of that branch to the Tras
 - Write calmly, clearly, and concisely. Make the text easy to scan.
 - Prefer sentences that flow over stop-and-go sentences with many stops.
 - Use the minimum punctuation to increase sentence flow.
+- Do not overuse the colon lead-in, where a short clause sets up a reveal after a colon.
+  - One reveal can add suspense and style. Vary the sentences when the pattern repeats.
+  - Good: "The log shows why the job failed: a missing key. Add the key and run the job again."
+  - Bad: "The log shows why the job failed: a missing key. The fix is simple: add it. One step remains: a new run."
+  - When you write or edit a doc, check the whole doc for overuse.
 - Balance concise technical writing with plain language and a user story.
 - Write docs in ASD-STE100 Simplified Technical English. The flow rules above win over STE rules.
 - In docs, state the requirements, environment, and package versions.
