@@ -17,6 +17,8 @@ flowchart TD
   - R, Python, web, and data preferences.
   - How to write `AGENTS.md`: high-level rules and context that link to the docs, current at each merge.
 - **Skills:** research writing style, visualization, and secrets when a task needs them.
+- **Recall**: `/recall` searches past sessions in the agentsview archive, because auto-memory is off.
+  It runs only when I type it.
 - **Approvals**: 
   - I approve each commit, pull request, and merge.
     A reviewer's approval on GitHub counts as approval for that merge.
@@ -60,7 +62,7 @@ Download the files to `~/.claude`:
 base=https://raw.githubusercontent.com/dylanpieper/claudeflow/main
 for f in CLAUDE.md statusline.sh hooks/{git-commit,gh-pr,git-merge}-guard.sh hooks/{md-list-check,pr-watch-hook,pr-watch,pr-cleanup}.sh \
   hooks/{transcript-redact,cli-guard}.py hooks/gh-pr-approved.jq rules/{r,python,web,data,roborev,pr-watch}.md skills/viz/scripts/style-preview.{py,html} \
-  skills/{research-writing,viz,dotenvx}/SKILL.md \
+  skills/{research-writing,viz,dotenvx,recall}/SKILL.md \
   skills/viz/references/{r,grammar-style,python,web}.md dcg/config.toml dcg/packs/macos.yaml browser/package{,-lock}.json; do
   curl -fsSL --create-dirs "$base/$f" -o ~/.claude/$f
 done
@@ -320,6 +322,13 @@ grep no_sync ~/.agentsview/daemon.*.json
 agentsview serve status
 curl -s http://127.0.0.1:8080/api/v1/stats
 ```
+
+To search the archive from Claude Code, type `/recall` and what you want to find,
+for example `/recall why we chose callr for the export`.
+The [recall skill](skills/recall/SKILL.md) uses the read commands of the `agentsview` CLI,
+so it needs no MCP server or plugin (tested with agentsview v0.42.0 and v0.52.0).
+Search results mask secrets, but full messages do not,
+so a secret that `transcript-redact.py` did not remove can show in a recalled message.
 
 To remove the LaunchAgent, unload it and move the plist to the Trash.
 
